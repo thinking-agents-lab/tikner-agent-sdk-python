@@ -26,48 +26,48 @@ jobs:
       id-token: write
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 1
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
-    - name: Run Tikner Code Review
-      id: tikner-review
-      uses: thinking-agent-lab-ai/tikner-code-action@beta
-      with:
-        thinking_agent_lab_api_key: ${{ secrets.THINKING_AGENT_LAB_API_KEY }}
+      - name: Run Tikner Code Review
+        id: tikner-review
+        uses: thinking-agent-lab-ai/tikner-code-action@beta
+        with:
+          thinking_agent_lab_api_key: ${{ secrets.THINKING_AGENT_LAB_API_KEY }}
 
-        # Optional: Specify model (defaults to Claude Sonnet 4, uncomment for Claude Opus 4)
-        # model: "claude-opus-4-20250514"
+          # Optional: Specify model (defaults to Claude Sonnet 4, uncomment for Claude Opus 4)
+          # model: "claude-opus-4-20250514"
 
-        # Direct prompt for automated review (no @tikner mention needed)
-        direct_prompt: |
-          Please review this pull request and provide feedback on:
-          - Code quality and best practices
-          - Potential bugs or issues
-          - Performance considerations
-          - Security concerns
-          - Test coverage
+          # Direct prompt for automated review (no @tikner mention needed)
+          direct_prompt: |
+            Please review this pull request and provide feedback on:
+            - Code quality and best practices
+            - Potential bugs or issues
+            - Performance considerations
+            - Security concerns
+            - Test coverage
 
-          Be constructive and helpful in your feedback.
+            Be constructive and helpful in your feedback.
 
-        # Optional: Customize review based on file types
-        # direct_prompt: |
-        # Review this PR focusing on:
-        # - For TypeScript files: Type safety and proper interface usage
-        # - For API endpoints: Security, input validation, and error handling
-        # - For React components: Performance, accessibility, and reusability
-        # - For test files: Coverage, edge cases, and test quality
+          # Optional: Customize review based on file types
+          # direct_prompt: |
+          # Review this PR focusing on:
+          # - For TypeScript files: Type safety and proper interface usage
+          # - For API endpoints: Security, input validation, and error handling
+          # - For React components: Performance, accessibility, and reusability
+          # - For test files: Coverage, edge cases, and test quality
 
-        # Optional: If automated review posts public comments
-        # no_comments: true
+          # Optional: If automated review posts public comments
+          # no_comments: true
 
-        # Optional: Create a summary comment on the PR
-        # summary_comment: true
+          # Optional: Create a summary comment on the PR
+          # summary_comment: true
 
-        # Optional: Allow Tikner to suggest code changes
-        # allow_code_suggestions: true
+          # Optional: Allow Tikner to suggest code changes
+          # allow_code_suggestions: true
 
-        # Optional: Limit Tikner review scope
-        # max_files_to_review: 10
-        # max_lines_per_file: 500
+          # Optional: Limit Tikner review scope
+          # max_files_to_review: 10
+          # max_lines_per_file: 500
