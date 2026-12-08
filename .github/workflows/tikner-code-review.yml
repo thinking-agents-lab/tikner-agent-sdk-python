@@ -33,9 +33,9 @@ jobs:
 
       - name: Run Tikner Code Review
         id: tikner-review
-        uses: thinking-agent-lab-ai/tikner-code-action@beta
+        uses: thinking-agents-lab/tikner-code-action@main
         with:
-          thinking_agent_lab_api_key: ${{ secrets.THINKING_AGENT_LAB_API_KEY }}
+          thinking_agents_lab_api_key: ${{ secrets.THINKING_AGENTS_LAB_API_KEY }}
 
           # Optional: Specify model (defaults to Claude Sonnet 4, uncomment for Claude Opus 4)
           # model: "claude-opus-4-20250514"
