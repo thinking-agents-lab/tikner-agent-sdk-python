@@ -1,6 +1,6 @@
-"""Message parser for Tikner Code SDK responses."""
+"""Internal client implementation."""
 
-import logging
+from collections.abc import AsyncIterable, AsyncIterator
 from typing import Any
 
 from ..types import (
@@ -10,44 +10,51 @@ from ..types import (
     ResultMessage,
     SystemMessage,
     TextBlock,
+    TiknerCodeOptions,
     ToolResultBlock,
     ToolUseBlock,
     UserMessage,
 )
+from .transport.subprocess_cli import SubprocessCLITransport
 
-logger = logging.getLogger(__name__)
 
+class InternalClient:
+    """Internal client implementation."""
 
-def parse_message(data: dict[str, Any]) -> Message | None:
-    """
-    Parse message from CLI output into typed Message objects.
+    def __init__(self) -> None:
+        """Initialize the internal client."""
 
-    Args:
-        data: Raw message dictionary from CLI output
+    async def process_query(
+        self, prompt: str | AsyncIterable[dict[str, Any]], options: TiknerCodeOptions
+    ) -> AsyncIterator[Message]:
+        """Process a query through transport. A stream of messages is sent with
+        --input-format stream-json; tikner ends after answering the last one."""
 
-    Returns:
-        Parsed Message object or None if type is unrecognized or parsing fails
-    """
-    try:
-        message_type = data.get("type")
-        if not message_type:
-            logger.warning("Message missing 'type' field: %s", data)
-            return None
+        transport = SubprocessCLITransport(
+            prompt=prompt, options=options, close_stdin_after_prompt=True
+        )
 
-    except AttributeError:
-        logger.error("Invalid message data type (expected dict): %s", type(data))
-        return None
+        try:
+            await transport.connect()
 
-    match message_type:
-        case "user":
-            try:
+            async for data in transport.receive_messages():
+                message = self._parse_message(data)
+                if message:
+                    yield message
+
+        finally:
+            await transport.disconnect()
+
+    def _parse_message(self, data: dict[str, Any]) -> Message | None:
+        """Parse message from CLI output, trusting the structure."""
+
+        match data["type"]:
+            case "user":
+                # Extract just the content from the nested structure
                 return UserMessage(content=data["message"]["content"])
-            except KeyError as e:
-                logger.error("Missing required field in user message: %s", e)
-                return None
 
-        case "assistant":
-            try:
+            case "assistant":
+                # Parse content blocks
                 content_blocks: list[ContentBlock] = []
                 for block in data["message"]["content"]:
                     match block["type"]:
@@ -71,37 +78,27 @@ def parse_message(data: dict[str, Any]) -> Message | None:
                             )
 
                 return AssistantMessage(content=content_blocks)
-            except KeyError as e:
-                logger.error("Missing required field in assistant message: %s", e)
-                return None
 
-        case "system":
-            try:
+            case "system":
                 return SystemMessage(
                     subtype=data["subtype"],
-                    data=data,
+                    data=data,  # Pass through all data
                 )
-            except KeyError as e:
-                logger.error("Missing required field in system message: %s", e)
-                return None
 
-        case "result":
-            try:
+            case "result":
+                # Map total_cost to total_cost_usd for consistency
                 return ResultMessage(
                     subtype=data["subtype"],
+                    cost_usd=data["cost_usd"],
                     duration_ms=data["duration_ms"],
                     duration_api_ms=data["duration_api_ms"],
                     is_error=data["is_error"],
                     num_turns=data["num_turns"],
                     session_id=data["session_id"],
-                    total_cost_usd=data.get("total_cost_usd"),
+                    total_cost_usd=data["total_cost"],
                     usage=data.get("usage"),
                     result=data.get("result"),
                 )
-            except KeyError as e:
-                logger.error("Missing required field in result message: %s", e)
-                return None
 
-        case _:
-            logger.debug("Unknown message type: %s", message_type)
-            return None
+            case _:
+                return None

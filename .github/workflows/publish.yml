@@ -107,6 +107,8 @@ jobs:
           echo "Install with: pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ tikner-agent-sdk==${{ github.event.inputs.version }}"
 
       - name: Publish to PyPI
+        # Test PyPI checked: publish there only, not on PyPI
+        if: ${{ github.event.inputs.test_pypi != 'true' }}
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
@@ -116,6 +118,8 @@ jobs:
           echo "Install with: pip install tikner-agent-sdk==${{ github.event.inputs.version }}"
 
       - name: Create version update PR
+        # Only after a real PyPI release
+        if: ${{ github.event.inputs.test_pypi != 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
