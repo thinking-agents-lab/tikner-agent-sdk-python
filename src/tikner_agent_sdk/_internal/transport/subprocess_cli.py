@@ -80,12 +80,12 @@ class SubprocessCLITransport(Transport):
             error_msg = "Tikner Code requires Node.js, which is not installed.\n\n"
             error_msg += "Install Node.js from: https://nodejs.org/\n"
             error_msg += "\nAfter installing Node.js, install Tikner Code:\n"
-            error_msg += "  npm install -g @thinking-agents-lab-ai/tikner-code"
+            error_msg += "  npm install -g @thinking-agents-lab-ai/tikner-code@beta"
             raise CLINotFoundError(error_msg)
 
         raise CLINotFoundError(
             "Tikner Code not found. Install with:\n"
-            "  npm install -g @thinking-agents-lab-ai/tikner-code\n"
+            "  npm install -g @thinking-agents-lab-ai/tikner-code@beta\n"
             "\nIf already installed locally, try:\n"
             '  export PATH="$HOME/node_modules/.bin:$PATH"\n'
             "\nOr specify the path when creating transport:\n"
