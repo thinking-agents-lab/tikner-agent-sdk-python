@@ -1,3 +1,8 @@
+---
+automations:
+  review: on_pr
+---
+
 # Workflow
 
 ```bash
