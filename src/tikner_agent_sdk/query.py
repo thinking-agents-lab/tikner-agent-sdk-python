@@ -5,11 +5,13 @@ from collections.abc import AsyncIterable, AsyncIterator
 from typing import Any
 
 from ._internal.client import InternalClient
-from .types import TiknerCodeOptions, Message
+from .types import Message, TiknerCodeOptions
 
 
 async def query(
-    *, prompt: str | AsyncIterable[dict[str, Any]], options: TiknerCodeOptions | None = None
+    *,
+    prompt: str | AsyncIterable[dict[str, Any]],
+    options: TiknerCodeOptions | None = None,
 ) -> AsyncIterator[Message]:
     """
     Query Tikner Code for one-shot or unidirectional streaming interactions.

@@ -1,3 +1,8 @@
+---
+automations:
+  review: on_pr
+---
+
 # Workflow
 
 ```bash
@@ -18,7 +23,7 @@ python -m pytest tests/test_client.py
 
 # Codebase Structure
 
-- `src/tikner_code_sdk/` - Main package
+- `src/tikner_agent_sdk/` - Main package
   - `client.py` - TiknerSDKClient for interactive sessions
   - `query.py` - One-shot query function
   - `types.py` - Type definitions

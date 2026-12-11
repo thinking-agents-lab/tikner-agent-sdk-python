@@ -5,7 +5,7 @@ from collections.abc import AsyncIterable, AsyncIterator
 from typing import Any
 
 from ._errors import CLIConnectionError
-from .types import TiknerCodeOptions, Message, ResultMessage
+from .types import Message, ResultMessage, TiknerCodeOptions
 
 
 class TiknerSDKClient:
@@ -98,7 +98,9 @@ class TiknerSDKClient:
         self._transport: Any | None = None
         os.environ["TIKNER_CODE_ENTRYPOINT"] = "sdk-py-client"
 
-    async def connect(self, prompt: str | AsyncIterable[dict[str, Any]] | None = None) -> None:
+    async def connect(
+        self, prompt: str | AsyncIterable[dict[str, Any]] | None = None
+    ) -> None:
         """Connect to Tikner with a prompt or message stream."""
         from ._internal.transport.subprocess_cli import SubprocessCLITransport
 
@@ -110,11 +112,15 @@ class TiknerSDKClient:
             return
             yield {}  # type: ignore[unreachable]
 
+        # Always streaming (tikner --input-format stream-json): stdin stays open,
+        # so that send_message can send more messages to the same process.
         self._transport = SubprocessCLITransport(
-            prompt=_empty_stream() if prompt is None else prompt,
+            prompt=prompt if isinstance(prompt, AsyncIterable) else _empty_stream(),
             options=self.options,
         )
         await self._transport.connect()
+        if isinstance(prompt, str):
+            await self.send_message(prompt)
 
     async def receive_messages(self) -> AsyncIterator[Message]:
         """Receive all messages from Tikner."""
@@ -128,7 +134,9 @@ class TiknerSDKClient:
             if message:
                 yield message
 
-    async def send_message(self, prompt: str | AsyncIterable[dict[str, Any]], session_id: str = "default") -> None:
+    async def send_message(
+        self, prompt: str | AsyncIterable[dict[str, Any]], session_id: str = "default"
+    ) -> None:
         """
         Send a new message in streaming mode.
 
