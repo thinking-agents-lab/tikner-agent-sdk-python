@@ -31,7 +31,7 @@ jobs:
 
       - name: Run Tikner Code
         id: tikner
-        uses: thinking-agents-lab/tikner-code-action@main
+        uses: thinking-agents-lab/tikner-code-action@beta
         with:
           thinking_agents_lab_api_key: ${{ secrets.THINKING_AGENTS_LAB_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
