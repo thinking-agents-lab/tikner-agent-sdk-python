@@ -1,11 +1,11 @@
 """Tests for Tikner SDK error handling."""
 
 from tikner_agent_sdk import (
-    TiknerSDKError,
     CLIConnectionError,
     CLIJSONDecodeError,
     CLINotFoundError,
     ProcessError,
+    TiknerSDKError,
 )
 
 
